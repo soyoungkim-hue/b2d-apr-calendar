@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2D 4월 교육 운영 캘린더</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: #fafafa;
+    color: #18181b;
+    padding: 52px 40px;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 1140px; margin: 0 auto; }
+
+  /* Header */
+  .hd { text-align: center; margin-bottom: 44px; }
+  .hd h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.8px; color: #18181b; }
+  .hd .sub { margin-top: 8px; font-size: 13px; color: #a1a1aa; font-weight: 400; letter-spacing: 0.2px; }
+
+  /* Legend */
+  .leg { display: flex; justify-content: center; gap: 24px; margin-bottom: 32px; }
+  .leg-i { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #52525b; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .dot.c1 { background: #f59e0b; }
+  .dot.c2 { background: #38bdf8; }
+  .dot.c3 { background: #f43f5e; }
+  .dot.c4 { background: #34d399; }
+
+  /* Calendar */
+  .cal {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid #f4f4f5;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .cal-h {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    border-bottom: 1px solid #f4f4f5;
+  }
+  .cal-h span {
+    text-align: center; padding: 13px 0;
+    font-size: 11px; font-weight: 700; color: #a1a1aa;
+    letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  .cal-h span:first-child { color: #f87171; }
+  .cal-h span:last-child { color: #60a5fa; }
+
+  .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); }
+
+  .c {
+    min-height: 96px; padding: 6px 6px;
+    border-right: 1px solid #fafafa;
+    border-bottom: 1px solid #fafafa;
+  }
+  .c:nth-child(7n) { border-right: none; }
+  .c.off { background: #fafafa; }
+
+  .c .d {
+    font-size: 13px; font-weight: 700; color: #3f3f46;
+    margin-bottom: 5px;
+  }
+  .c:nth-child(7n+1) .d { color: #f87171; }
+  .c:nth-child(7n) .d { color: #60a5fa; }
+  .c.off .d { color: #d4d4d8; font-weight: 500; }
+  .d.gray { color: #d4d4d8 !important; font-size: 11px; font-weight: 500 !important; }
+
+  /* Event pill */
+  .ev {
+    display: block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px; font-weight: 700;
+    margin-bottom: 3px;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+  .ev.c1 { background: #fef9c3; color: #a16207; }
+  .ev.c2 { background: #e0f2fe; color: #0284c7; }
+  .ev.c3 { background: #ffe4e6; color: #be123c; }
+  .ev.c4 { background: #d1fae5; color: #059669; }
+
+  .ppl { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
+  .p {
+    font-size: 8.5px; font-weight: 700; padding: 1px 5px;
+    border-radius: 6px; display: inline-block; line-height: 1.4;
+  }
+  .p.jh { background: #fef3c7; color: #92400e; }
+  .p.sh { background: #dbeafe; color: #1e40af; }
+  .p.sy { background: #fce7f3; color: #9d174d; }
+  .p.ty { background: #d1fae5; color: #065f46; }
+  .p.gw { background: #ede9fe; color: #5b21b6; }
+  .p.bk { background: #ffedd5; color: #9a3412; }
+  .p.team { background: #f4f4f5; color: #52525b; }
+
+  .holiday {
+    display: inline-block;
+    font-size: 9px; font-weight: 600;
+    color: #f87171; background: #fef2f2;
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  /* Section Title */
+  .st {
+    font-size: 18px; font-weight: 800; color: #18181b;
+    margin-bottom: 20px; letter-spacing: -0.5px;
+  }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px; }
+  .card {
+    border: none;
+    border-radius: 16px;
+    padding: 24px;
+    transition: box-shadow 0.2s;
+  }
+  .card.c1 { background: #fef9c3; }
+  .card.c2 { background: #e0f2fe; }
+  .card.c3 { background: #ffe4e6; }
+  .card.c4 { background: #d1fae5; }
+  .card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+
+  .card .label {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .card .label.c1 { color: #f59e0b; }
+  .card .label.c2 { color: #38bdf8; }
+  .card .label.c3 { color: #f43f5e; }
+  .card .label.c4 { color: #34d399; }
+
+  .card h3 { font-size: 16px; font-weight: 800; color: #18181b; margin-bottom: 3px; letter-spacing: -0.3px; }
+  .card .pd { font-size: 12px; color: #a1a1aa; font-weight: 500; margin-bottom: 14px; }
+
+  .card .ib {
+    background: rgba(255,255,255,0.7); border-radius: 10px; padding: 14px 16px;
+    font-size: 12px; color: #71717a; line-height: 1.9; margin-bottom: 14px;
+  }
+  .card .ib b { color: #3f3f46; font-weight: 600; }
+
+  .card .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .card .tg {
+    font-size: 10px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; background: #f4f4f5; color: #71717a;
+  }
+
+  /* 날짜별 담당자 리스트 */
+  .crew { margin-top: 14px; }
+  .crew-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+  }
+  .crew-row .date {
+    font-size: 12px; font-weight: 800; color: #18181b;
+    min-width: 36px;
+  }
+  .crew-row .ppl { margin-top: 0; }
+
+  /* Table */
+  .tw {
+    background: #fff; border: 1px solid #f4f4f5;
+    border-radius: 16px; padding: 28px; margin-bottom: 40px;
+  }
+  .tw h2 { font-size: 16px; font-weight: 800; color: #18181b; margin-bottom: 18px; }
+
+  .tb { width: 100%; border-collapse: collapse; }
+  .tb thead th {
+    font-size: 11px; font-weight: 700; color: #a1a1aa;
+    padding: 10px 12px; text-align: center;
+    border-bottom: 1px solid #e4e4e7;
+  }
+  .tb thead th:first-child { text-align: left; }
+  .tb tbody td {
+    padding: 13px 12px; text-align: center;
+    font-size: 12px; color: #52525b;
+    border-bottom: 1px solid #fafafa;
+  }
+  .tb tbody td:first-child { text-align: left; font-weight: 700; color: #3f3f46; }
+  .tb tbody tr:last-child td { border-bottom: none; }
+  .tb .on { color: #059669; font-weight: 700; }
+  .tb .x { color: #e4e4e7; }
+
+  .bg {
+    font-size: 9px; font-weight: 700; padding: 2px 7px;
+    border-radius: 8px; margin-left: 5px; vertical-align: middle;
+  }
+  .bg.jh { background: #fef3c7; color: #92400e; }
+  .bg.sh { background: #dbeafe; color: #1e40af; }
+  .bg.sy { background: #fce7f3; color: #9d174d; }
+  .bg.ty { background: #d1fae5; color: #065f46; }
+  .bg.gw { background: #ede9fe; color: #5b21b6; }
+  .bg.bk { background: #ffedd5; color: #9a3412; }
+  .tb .chk { color: #059669; font-size: 16px; }
+  .tb .team-badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 6px; font-size: 10px; font-weight: 700;
+    background: #f4f4f5; color: #52525b;
+  }
+  .tb td.merge-c2 {
+    background: #e0f2fe; color: #0284c7;
+    font-size: 11px; font-weight: 800; vertical-align: middle;
+    border-radius: 0;
+  }
+  .tb td.merge-c4 {
+    background: #d1fae5; color: #059669;
+    font-size: 11px; font-weight: 800; vertical-align: middle;
+    border-radius: 0;
+  }
+
+  /* Mini day blocks */
+  .days { display: inline-flex; gap: 3px; }
+  .db {
+    width: 22px; height: 22px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700;
+    background: #f4f4f5; color: #d4d4d8;
+  }
+  .db.on1 { background: #fef9c3; color: #a16207; }
+  .db.on3 { background: #ffe4e6; color: #be123c; }
+
+  .ft { text-align: center; font-size: 11px; color: #d4d4d8; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <h1>B2D 4월 교육 운영 캘린더</h1>
+    <div class="sub">ACUREX & 수 브랜드 교육 상세 일정</div>
+  </div>
+
+  <div class="leg">
+    <div class="leg-i"><div class="dot c1"></div>ACUREX 약침 세션</div>
+    <div class="leg-i"><div class="dot c2"></div>ACUREX 세팅 챌린지 3기</div>
+    <div class="leg-i"><div class="dot c3"></div>수 가정의 달 이벤트 세션</div>
+    <div class="leg-i"><div class="dot c4"></div>수 라이징 챌린지 12기</div>
+  </div>
+
+  <div class="cal">
+    <div class="cal-h">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div class="cal-g">
+      <!-- W1 -->
+      <div class="c off"><div class="d gray">29</div></div>
+      <div class="c off"><div class="d gray">30</div></div>
+      <div class="c off"><div class="d gray">31</div></div>
+      <div class="c">
+        <div class="d">1</div>
+        <div class="ev c1">ACUREX 약침 세션</div>
+        <div class="ppl"><span class="p sh">수현</span><span class="p ty">태영</span><span class="p gw">고운</span><span class="p bk">부경</span></div>
+      </div>
+      <div class="c">
+        <div class="d">2</div>
+        <div class="ev c1">ACUREX 약침 세션</div>
+        <div class="ppl"><span class="p sy">소영</span><span class="p sh">수현</span><span class="p ty">태영</span><span class="p bk">부경</span></div>
+      </div>
+      <div class="c"><div class="d">3</div></div>
+      <div class="c"><div class="d">4</div></div>
+
+      <!-- W2 -->
+      <div class="c"><div class="d">5</div></div>
+      <div class="c">
+        <div class="d">6</div>
+        <div class="ev c2">ACUREX 세팅 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">7</div>
+        <div class="ev c2">ACUREX 세팅 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">8</div>
+        <div class="ev c2">ACUREX 세팅 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">9</div>
+        <div class="ev c2">ACUREX 세팅 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">10</div>
+        <div class="ev c2">ACUREX 세팅 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c"><div class="d">11</div></div>
+
+      <!-- W3 -->
+      <div class="c"><div class="d">12</div></div>
+      <div class="c">
+        <div class="d">13</div>
+        <div class="ev c3">수 가정의 달 세션</div>
+        <div class="ppl"><span class="p sh">수현</span><span class="p sy">소영</span><span class="p ty">태영</span><span class="p gw">고운</span><span class="p bk">부경</span></div>
+      </div>
+      <div class="c">
+        <div class="d">14</div>
+        <div class="ev c3">수 가정의 달 세션</div>
+        <div class="ppl"><span class="p sh">수현</span><span class="p sy">소영</span><span class="p bk">부경</span></div>
+      </div>
+      <div class="c">
+        <div class="d">15</div>
+        <div class="ev c3">수 가정의 달 세션</div>
+        <div class="ppl"><span class="p sh">수현</span><span class="p ty">태영</span><span class="p gw">고운</span></div>
+      </div>
+      <div class="c">
+        <div class="d">16</div>
+        <div class="ev c3">수 가정의 달 세션</div>
+        <div class="ppl"><span class="p jh">종훈</span><span class="p sy">소영</span><span class="p ty">태영</span></div>
+      </div>
+      <div class="c">
+        <div class="d">17</div>
+        <div class="ev c3">수 가정의 달 세션</div>
+        <div class="ppl"><span class="p jh">종훈</span><span class="p gw">고운</span><span class="p bk">부경</span></div>
+      </div>
+      <div class="c"><div class="d">18</div></div>
+
+      <!-- W4 -->
+      <div class="c"><div class="d">19</div></div>
+      <div class="c">
+        <div class="d">20</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">21</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">22</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">23</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">24</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c"><div class="d">25</div></div>
+
+      <!-- W5 -->
+      <div class="c"><div class="d">26</div></div>
+      <div class="c">
+        <div class="d">27</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">28</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">29</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d">30</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c">
+        <div class="d gray">5/1</div>
+        <div class="holiday">근로자의 날</div>
+      </div>
+      <div class="c"><div class="d gray">5/2</div></div>
+
+      <!-- W6 -->
+      <div class="c"><div class="d gray">5/3</div></div>
+      <div class="c">
+        <div class="d gray">5/4</div>
+        <div class="ev c4">수 라이징 챌린지</div>
+        <div class="ppl"><span class="p team">B2D Growth</span></div>
+      </div>
+      <div class="c off"></div>
+      <div class="c off"></div>
+      <div class="c off"></div>
+      <div class="c off"></div>
+      <div class="c off"></div>
+    </div>
+  </div>
+
+  <div class="st">세션별 상세</div>
+  <div class="cards">
+
+    <div class="card c1">
+      <div class="label c1">SESSION 01</div>
+      <h3>ACUREX 약침 세션</h3>
+      <div class="pd">4/1(수) ~ 4/2(목) · 20:30 – 22:00 (각 90분)</div>
+      <div class="ib">
+        <b>형식</b> Zoom 온라인 라이브<br>
+        <b>대상</b> ACUREX 회원 (가입 무료, 누구나 참여 가능)<br>
+        <b>연사</b> 이두석님<br>
+        <b>VOD</b> 메디스트림 메디클래스 · 신청자 대상 7일 수강권<br>
+        <b>강의자료</b> ACUREX 자료실 업데이트 예정
+      </div>
+      <div class="crew">
+        <div class="crew-row"><span class="date">4/1</span><div class="ppl"><span class="p sh">수현</span><span class="p ty">태영</span><span class="p gw">고운</span><span class="p bk">부경</span></div></div>
+        <div class="crew-row"><span class="date">4/2</span><div class="ppl"><span class="p sy">소영</span><span class="p sh">수현</span><span class="p ty">태영</span><span class="p bk">부경</span></div></div>
+      </div>
+    </div>
+
+    <div class="card c2">
+      <div class="label c2">CHALLENGE 02</div>
+      <h3>ACUREX 세팅 챌린지 3기</h3>
+      <div class="pd">4/6(월) ~ 4/10(금) · 5일간</div>
+      <div class="ib">
+        <b>모집기간</b> 3/30 ~ 4/2<br>
+        <b>선정방식</b> 선착순 30명<br>
+        <b>선정자 발표</b> 4/3<br>
+        <b>대상</b> 대표 원장<br>
+        <b>비용</b> 무료<br>
+        <b>운영방식</b> 카카오톡 단톡방 · 운영진 전원 참여
+      </div>
+      <div class="crew">
+        <div class="crew-row"><span class="date">운영</span><div class="ppl"><span class="p team">B2D Growth</span></div></div>
+      </div>
+    </div>
+
+    <div class="card c3">
+      <div class="label c3">SESSION 03</div>
+      <h3>수 가정의 달 이벤트 세션</h3>
+      <div class="pd">4/13(월) ~ 4/17(금) · 20:30 – 22:00 (각 90분)</div>
+      <div class="ib">
+        <b>형식</b> Zoom 온라인 라이브<br>
+        <b>대상</b> 수멤버스 PRO (일반도 수강 가능, 수강권 판매 예정)<br>
+        <b>4/13~14</b> 대표원장 · 부원장 (연사: 정희범님)<br>
+        <b>4/15</b> 실장 대상 (연사: 정희범님)<br>
+        <b>4/16~17</b> 대표원장 · 부원장 (우수사례 공유 · 동료 원장님)
+      </div>
+      <div class="crew">
+        <div class="crew-row"><span class="date">4/13</span><div class="ppl"><span class="p sh">수현</span><span class="p sy">소영</span><span class="p ty">태영</span><span class="p gw">고운</span><span class="p bk">부경</span></div></div>
+        <div class="crew-row"><span class="date">4/14</span><div class="ppl"><span class="p sh">수현</span><span class="p sy">소영</span><span class="p bk">부경</span></div></div>
+        <div class="crew-row"><span class="date">4/15</span><div class="ppl"><span class="p sh">수현</span><span class="p ty">태영</span><span class="p gw">고운</span></div></div>
+        <div class="crew-row"><span class="date">4/16</span><div class="ppl"><span class="p jh">종훈</span><span class="p sy">소영</span><span class="p ty">태영</span></div></div>
+        <div class="crew-row"><span class="date">4/17</span><div class="ppl"><span class="p jh">종훈</span><span class="p gw">고운</span><span class="p bk">부경</span></div></div>
+      </div>
+    </div>
+
+    <div class="card c4">
+      <div class="label c4">CHALLENGE 04</div>
+      <h3>수 라이징 챌린지 12기</h3>
+      <div class="pd">4/20(월) ~ 5/4(월) · 2주간</div>
+      <div class="ib">
+        <b>신청기간</b> 4/13(월) ~ 4/19(일) 자정<br>
+        <b>선정방식</b> 대표원장 · 부원장<br>
+        <b>선정자 발표</b> 4/20(월) · 최종 선정자 개별 연락<br>
+        <b>대상</b> 수멤버스 PRO 대표원장님 · 부원장님 또는 수강권 구매자<br>
+        <b>비용</b> 무료
+      </div>
+      <div class="crew">
+        <div class="crew-row"><span class="date">운영</span><div class="ppl"><span class="p team">B2D Growth</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tw">
+    <h2>참여 현황 요약</h2>
+    <table class="tb">
+      <thead>
+        <tr>
+          <th>이름</th>
+          <th>ACUREX 약침 세션<br><span style="font-weight:400;font-size:10px;">4/1~2</span></th>
+          <th>ACUREX 세팅 챌린지 3기<br><span style="font-weight:400;font-size:10px;">4/6~10</span></th>
+          <th>수 가정의 달 세션<br><span style="font-weight:400;font-size:10px;">4/13~17</span></th>
+          <th>수 라이징 챌린지 12기<br><span style="font-weight:400;font-size:10px;">4/20~5/4</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>김종훈 <span class="bg jh">리드</span></td>
+          <td><span class="x">—</span></td>
+          <td><span class="x">—</span></td>
+          <td><div class="days"><span class="db">월</span><span class="db">화</span><span class="db">수</span><span class="db on3">목</span><span class="db on3">금</span></div></td>
+          <td><span class="x">—</span></td>
+        </tr>
+        <tr>
+          <td>김수현 <span class="bg sh">BO</span></td>
+          <td><div class="days"><span class="db on1">수</span><span class="db on1">목</span></div></td>
+          <td rowspan="5"><span class="team-badge">B2D Growth</span></td>
+          <td><div class="days"><span class="db on3">월</span><span class="db on3">화</span><span class="db on3">수</span><span class="db">목</span><span class="db">금</span></div></td>
+          <td rowspan="5"><span class="team-badge">B2D Growth</span></td>
+        </tr>
+        <tr>
+          <td>김소영 <span class="bg sy">AM</span></td>
+          <td><div class="days"><span class="db">수</span><span class="db on1">목</span></div></td>
+          <td><div class="days"><span class="db on3">월</span><span class="db on3">화</span><span class="db">수</span><span class="db on3">목</span><span class="db">금</span></div></td>
+        </tr>
+        <tr>
+          <td>김태영 <span class="bg ty">AM</span></td>
+          <td><div class="days"><span class="db on1">수</span><span class="db on1">목</span></div></td>
+          <td><div class="days"><span class="db on3">월</span><span class="db">화</span><span class="db on3">수</span><span class="db on3">목</span><span class="db">금</span></div></td>
+        </tr>
+        <tr>
+          <td>정고운 <span class="bg gw">AM</span></td>
+          <td><div class="days"><span class="db on1">수</span><span class="db">목</span></div></td>
+          <td><div class="days"><span class="db on3">월</span><span class="db">화</span><span class="db on3">수</span><span class="db">목</span><span class="db on3">금</span></div></td>
+        </tr>
+        <tr>
+          <td>정부경 <span class="bg bk">AM</span></td>
+          <td><div class="days"><span class="db on1">수</span><span class="db on1">목</span></div></td>
+          <td><div class="days"><span class="db on3">월</span><span class="db on3">화</span><span class="db">수</span><span class="db">목</span><span class="db on3">금</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
